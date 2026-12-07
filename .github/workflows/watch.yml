@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256  # ce repo est en SHA-256 ; sans ça, checkout fait un git init SHA-1 et échoue
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -34,5 +36,6 @@ jobs:
         run: |
           git config user.name "watcher-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add state.json
+          # en mode inspect (dry-run), state.json n'est pas écrit : on ne plante pas sur un fichier absent
+          [ -f state.json ] && git add state.json
           git diff --cached --quiet || (git commit -m "state" && git push)
