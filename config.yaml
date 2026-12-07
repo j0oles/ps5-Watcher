@@ -13,7 +13,7 @@
 
 products:
   - name: PS5 Slim Digitale
-    enabled: true
+    enabled: false
     max_price: 600
     sites:
       - name: PlayStation Direct
@@ -45,7 +45,7 @@ products:
         url: https://www.auchan.fr/sony-console-playstation-5-digitale-modele-slim/pr-C1778923
 
   - name: PS5 Slim Standard (lecteur)
-    enabled: true
+    enabled: false
     max_price: 650
     sites:
       - name: PlayStation Direct
@@ -64,7 +64,7 @@ products:
         out_of_stock_text: "Actuellement indisponible"
 
   - name: PS5 Pro
-    enabled: false          # passe à true quand tu as les URLs de fiches Pro
+    enabled: false
     max_price: 800
     sites: 
       - name: Playsation Direct
