@@ -2,24 +2,35 @@
 #
 # Règles disponibles par site (toutes optionnelles) :
 #   out_of_stock_text / in_stock_text : regex cherchée dans le texte de la page (la rupture l'emporte)
+#   require_text     : regex OBLIGATOIRE dans la page, sinon le site est considéré hors stock
+#                      (sert à n'accepter que "vendu par Amazon" et pas un revendeur marketplace)
 #   price_selector / in_stock_selector : sélecteurs CSS
 #   render: true     -> page générée en JavaScript (Playwright)
 #   max_price        -> seuil propre au site (sinon celui du produit)
-#   enabled: false   -> désactive le site sans le supprimer
+#   enabled: false   -> désactive le produit sans le supprimer
 # Sans règle, le script lit le JSON-LD (schema.org) de la page quand il existe.
 #
 # Calibrage : lance le workflow avec "inspect" coché et lis les logs.
-# Seuils : ~600 EUR = prix officiel du Slim Digital. Baisse-les si tu veux n'être alerté que sur une promo.
+# Seuils : prix officiels France depuis le 02/04/2026 (Digital 599,99 / Standard 649,99 / Pro 899,99).
+# Le seuil max_price est aussi ta protection contre les revendeurs marketplace à prix exorbitant.
+# Noms : garde des caractères simples (pas de ® ni d'apostrophe typographique), ils partent dans l'en-tête ntfy.
+
+# Règles communes à toutes les fiches PlayStation Direct (ancre YAML réutilisée avec "<<: *psdirect").
+# "Ajouter au panier" : libellé à confirmer avec le mode inspect.
+x-psdirect: &psdirect
+  render: true
+  out_of_stock_text: "Actuellement en rupture de stock|Actuellement Indisponible"
+  in_stock_text: "Ajouter au panier"
 
 products:
+  # ---------- Consoles seules ----------
   - name: PS5 Slim Digitale
-    enabled: false
+    enabled: true
     max_price: 600
     sites:
-      - name: PlayStation Direct
+      - <<: *psdirect
+        name: PlayStation Direct
         url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb
-        render: true
-        out_of_stock_text: "Actuellement en rupture de stock|Actuellement Indisponible"
       - name: Micromania
         url: https://www.micromania.fr/p/playstation-5-modele-slim-edition-numerique-chassis-e-153689.html
         out_of_stock_text: "Out of stock|Rupture de stock|Indisponible"
@@ -38,20 +49,21 @@ products:
         price_selector: "span.a-price span.a-offscreen"
         in_stock_selector: "#add-to-cart-button"
         out_of_stock_text: "Actuellement indisponible"
+        require_text: "(Vendeur|Vendu par)\\s+Amazon"   # Amazon uniquement, pas de vendeur tiers
       - name: LDLC
-        url: https://www.ldlc.com/fiche/PB00715075.html
+        url: https://www.ldlc.com/fiche/PB00583327.html
         out_of_stock_text: "Alerte disponibilité|Rupture|Indisponible"
+        # l'ancienne URL PB00715075 est le pack Digital 1 To + Fortnite, pas la console seule
       - name: Auchan
         url: https://www.auchan.fr/sony-console-playstation-5-digitale-modele-slim/pr-C1778923
 
   - name: PS5 Slim Standard (lecteur)
-    enabled: false
+    enabled: true
     max_price: 650
     sites:
-      - name: PlayStation Direct
+      - <<: *psdirect
+        name: PlayStation Direct
         url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb
-        render: true
-        out_of_stock_text: "Actuellement en rupture de stock|Actuellement Indisponible"
       - name: Micromania
         url: https://www.micromania.fr/p/playstation-5-modele-slim--chassis-e-153688.html
         out_of_stock_text: "Out of stock|Rupture de stock|Indisponible"
@@ -62,12 +74,74 @@ products:
         price_selector: "span.a-price span.a-offscreen"
         in_stock_selector: "#add-to-cart-button"
         out_of_stock_text: "Actuellement indisponible"
+        require_text: "(Vendeur|Vendu par)\\s+Amazon"
 
   - name: PS5 Pro
-    enabled: false
-    max_price: 800
-    sites: 
-      - name: Playsation Direct
-        url: https://www.playstation.com/fr-fr/ps5/ps5-pro/buy-now/product/PSD001-PSDE01942_39-PS5PROCHASASIRSE/
-        render: true
-        out_of_stock_text: "Actuellement en rupture de stock|Actuellement Indisponible"
+    enabled: true
+    max_price: 900
+    sites:
+      - <<: *psdirect
+        name: PlayStation Direct
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console-2-tb
+      - name: Boulanger
+        url: https://www.boulanger.com/ref/1230556
+      - name: Auchan
+        url: https://www.auchan.fr/sony-console-playstation-5-pro/pr-C1851143
+      - name: LDLC
+        url: https://www.ldlc.com/fiche/PB00649574.html
+        out_of_stock_text: "Alerte disponibilité|Rupture|Indisponible"
+      - name: E.Leclerc
+        url: https://www.e.leclerc/fp/console-playstation-5-pro-ps5-0711719595472
+        out_of_stock_text: "Indisponible|Rupture de stock"
+
+  # ---------- Reste du catalogue PlayStation Direct ----------
+  - name: PS5 Pro 30e anniversaire (edition limitee)
+    enabled: true
+    # pas de max_price : pour une édition collector (12 300 exemplaires), on veut être prévenu dans tous les cas
+    sites:
+      - <<: *psdirect
+        name: PlayStation Direct
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console-30th-anniversary-limited-edition-bundle
+
+  - name: PS5 Packs PlayStation Direct
+    enabled: true
+    max_price: 700   # prix officiels des packs : 499,99 à 699,99
+    sites:
+      - <<: *psdirect
+        name: Pack Digital 2 manettes
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb-two-dualsense-wireless-controllers-bundle
+      - <<: *psdirect
+        name: Pack Standard 2 manettes
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb-two-dualsense-wireless-controllers-bundle
+      - <<: *psdirect
+        name: Pack Digital Wolverine
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb-marvels-wolverine-battle-yellow-limited-edition-bundle
+      - <<: *psdirect
+        name: Pack Standard EA FC 26
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb-ea-sports-fc-26-bundle
+      - <<: *psdirect
+        name: Pack Digital EA FC 26
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb-ea-sports-fc-26-bundle
+      - <<: *psdirect
+        name: Pack Standard Fortnite
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb-fortnite-flowering-chaos-bundle
+      - <<: *psdirect
+        name: Pack Digital Fortnite
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb-fortnite-flowering-chaos-bundle
+      - <<: *psdirect
+        name: Pack Digital Call of Duty MWII
+        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-call-of-duty-modern-warfare-ii-bundle
+
+  - name: PS5 Reconditionnees certifiees
+    enabled: true
+    max_price: 600   # prix officiels : 499,99 à 549,99
+    sites:
+      - <<: *psdirect
+        name: Reconditionnee Standard Slim
+        url: https://direct.playstation.com/fr-fr/buy-consoles/certified-refurbished-playstation5-console-model-group-slim
+      - <<: *psdirect
+        name: Reconditionnee Digital Slim
+        url: https://direct.playstation.com/fr-fr/buy-consoles/certified-refurbished-playstation5-digital-edition-console-model-group-slim
+      - <<: *psdirect
+        name: Reconditionnee Standard (chassis origine)
+        url: https://direct.playstation.com/fr-fr/buy-consoles/certified-refurbished-playstation5-console

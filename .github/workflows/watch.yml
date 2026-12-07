@@ -8,13 +8,17 @@ on:
         description: "Mode calibrage : affiche ce que le script voit (sans notifier)"
         type: boolean
         default: false
+      test_notif:
+        description: "Envoie une notification de test sur ton téléphone (ne vérifie aucun site)"
+        type: boolean
+        default: false
 concurrency: watcher
 permissions:
   contents: write
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10  # ~30 pages à lire dont ~15 en Playwright
     steps:
       - uses: actions/checkout@v4
         env:
@@ -29,7 +33,7 @@ jobs:
           if grep -Eq "render:\s*true" config.yaml; then
             pip install playwright && playwright install chromium --with-deps
           fi
-      - run: python watcher.py ${{ inputs.inspect && '--inspect' || '' }}
+      - run: python watcher.py ${{ inputs.inspect && '--inspect' || '' }} ${{ inputs.test_notif && '--test-notif' || '' }}
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Sauvegarde de l'état
