@@ -69,6 +69,23 @@ def fetch(url: str, render: bool = False, timeout: int = 20) -> str:
     return r.text
 
 
+# ---------- Détection des pages de blocage ----------
+# Une page anti-bot / maintenance est courte et ne contient pas de produit : on la signale comme erreur
+# (au lieu d'un faux "pas en stock") et l'état précédent du site est conservé.
+BLOCK_PATTERNS = re.compile(
+    r"Incapsula incident|Request unsuccessful|errors\.edgesuite\.net|Access Denied|Robot Check|"
+    r"entrez les caractères que vous voyez|Pardon the interruption|Attention Required|Just a moment|"
+    r"n'est actuellement pas disponible", re.I)
+
+
+def check_not_blocked(html: str) -> None:
+    text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
+    if not text:
+        raise RuntimeError("page vide (probablement bloqué)")
+    if len(text) < 1500 and BLOCK_PATTERNS.search(text):
+        raise RuntimeError(f"page de blocage ou de maintenance : {text[:90]!r}")
+
+
 # ---------- Extraction ----------
 def parse_price(text: str | None) -> float | None:
     """'1 099,99 €' -> 1099.99 ; '499.00' -> 499.0"""
@@ -191,6 +208,7 @@ def main():
             max_price = site.get("max_price", p_max)
             try:
                 html = fetch(site["url"], render=site.get("render", False))
+                check_not_blocked(html)
                 res = analyse(html, site)
             except Exception as e:  # un site HS ne doit pas bloquer les autres
                 errors += 1
