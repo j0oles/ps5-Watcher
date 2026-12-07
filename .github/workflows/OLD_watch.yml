@@ -1,3 +1,4 @@
+
 name: PS5 watcher
 on:
   schedule:
