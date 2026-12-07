@@ -36,13 +36,16 @@ products:
         out_of_stock_text: "Out of stock|Rupture de stock|Indisponible"
       - name: Fnac
         url: https://www.fnac.com/Console-Sony-PS5-Edition-Digital/a14840008/w-4
+        render: true   # le 403 anti-bot bloquait la lecture simple
         out_of_stock_text: "Stock en ligne épuisé"
         # /!\ cette page affiche aussi des offres marketplace : le seuil de prix te protège
       - name: Boulanger
         url: https://www.boulanger.com/ref/1228868
+        render: true   # la lecture simple partait en timeout
         # à vérifier avec inspect : cette fiche regroupe plusieurs déclinaisons (Digitale / Standard / Pro)
       - name: Darty
         url: https://www.darty.com/nav/achat/console_jeux/univers_ps5/console_ps5/sony_ps5_digital_slim_d.html
+        render: true
         # Darty affiche le stock selon le code postal : fiabilité limitée
       - name: Amazon
         url: https://www.amazon.fr/dp/B0CL5KNB9M
@@ -54,8 +57,6 @@ products:
         url: https://www.ldlc.com/fiche/PB00583327.html
         out_of_stock_text: "Alerte disponibilité|Rupture|Indisponible"
         # l'ancienne URL PB00715075 est le pack Digital 1 To + Fortnite, pas la console seule
-      - name: Auchan
-        url: https://www.auchan.fr/sony-console-playstation-5-digitale-modele-slim/pr-C1778923
 
   - name: PS5 Slim Standard (lecteur)
     enabled: true
@@ -69,6 +70,7 @@ products:
         out_of_stock_text: "Out of stock|Rupture de stock|Indisponible"
       - name: Darty
         url: https://www.darty.com/nav/achat/console_jeux/univers_ps5/console_ps5/sony_ps5_standard_slim_d.html
+        render: true
       - name: Amazon
         url: https://www.amazon.fr/dp/B0CL61F39H
         price_selector: "span.a-price span.a-offscreen"
@@ -85,8 +87,7 @@ products:
         url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console-2-tb
       - name: Boulanger
         url: https://www.boulanger.com/ref/1230556
-      - name: Auchan
-        url: https://www.auchan.fr/sony-console-playstation-5-pro/pr-C1851143
+        render: true
       - name: LDLC
         url: https://www.ldlc.com/fiche/PB00649574.html
         out_of_stock_text: "Alerte disponibilité|Rupture|Indisponible"
