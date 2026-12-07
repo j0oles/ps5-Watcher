@@ -39,10 +39,6 @@ products:
         render: true   # le 403 anti-bot bloquait la lecture simple
         out_of_stock_text: "Stock en ligne épuisé"
         # /!\ cette page affiche aussi des offres marketplace : le seuil de prix te protège
-      - name: Boulanger
-        url: https://www.boulanger.com/ref/1228868
-        render: true   # la lecture simple partait en timeout
-        # à vérifier avec inspect : cette fiche regroupe plusieurs déclinaisons (Digitale / Standard / Pro)
       - name: Darty
         url: https://www.darty.com/nav/achat/console_jeux/univers_ps5/console_ps5/sony_ps5_digital_slim_d.html
         render: true
@@ -85,9 +81,6 @@ products:
       - <<: *psdirect
         name: PlayStation Direct
         url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console-2-tb
-      - name: Boulanger
-        url: https://www.boulanger.com/ref/1230556
-        render: true
       - name: LDLC
         url: https://www.ldlc.com/fiche/PB00649574.html
         out_of_stock_text: "Alerte disponibilité|Rupture|Indisponible"
@@ -96,17 +89,10 @@ products:
         out_of_stock_text: "Indisponible|Rupture de stock"
 
   # ---------- Reste du catalogue PlayStation Direct ----------
-  - name: PS5 Pro 30e anniversaire (edition limitee)
-    enabled: true
-    # pas de max_price : pour une édition collector (12 300 exemplaires), on veut être prévenu dans tous les cas
-    sites:
-      - <<: *psdirect
-        name: PlayStation Direct
-        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-pro-console-30th-anniversary-limited-edition-bundle
-
   - name: PS5 Packs PlayStation Direct
     enabled: true
-    max_price: 700   # prix officiels des packs : 499,99 à 699,99
+    max_price: 700   # packs 2 manettes (599,99 / 699,99). Les packs Fortnite, EA FC, Wolverine, CoD et le Pro 30e
+    # redirigent désormais vers la boutique : retirés. Ajoute un pack ici quand une nouvelle fiche sort.
     sites:
       - <<: *psdirect
         name: Pack Digital 2 manettes
@@ -114,24 +100,6 @@ products:
       - <<: *psdirect
         name: Pack Standard 2 manettes
         url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb-two-dualsense-wireless-controllers-bundle
-      - <<: *psdirect
-        name: Pack Digital Wolverine
-        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb-marvels-wolverine-battle-yellow-limited-edition-bundle
-      - <<: *psdirect
-        name: Pack Standard EA FC 26
-        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb-ea-sports-fc-26-bundle
-      - <<: *psdirect
-        name: Pack Digital EA FC 26
-        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb-ea-sports-fc-26-bundle
-      - <<: *psdirect
-        name: Pack Standard Fortnite
-        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-console-1-tb-fortnite-flowering-chaos-bundle
-      - <<: *psdirect
-        name: Pack Digital Fortnite
-        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-console-825-gb-fortnite-flowering-chaos-bundle
-      - <<: *psdirect
-        name: Pack Digital Call of Duty MWII
-        url: https://direct.playstation.com/fr-fr/buy-consoles/playstation5-digital-edition-call-of-duty-modern-warfare-ii-bundle
 
   - name: PS5 Reconditionnees certifiees
     enabled: true

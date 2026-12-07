@@ -206,7 +206,7 @@ def main():
             if deal and (not prev.get("deal") or prev.get("price") != res["price"]) and not args.dry_run:
                 price_txt = f"{res['price']:.2f} EUR" if res["price"] else "prix non lu"
                 notify(topic, f"{pname} dispo - {site['name']}", f"{price_txt} chez {site['name']}", site["url"])
-            if args.dry_run and res["in_stock"] is None:  # aide au calibrage : ce que la page contient vraiment
+            if args.dry_run and (res["in_stock"] is None or res["price"] is None):  # aide au calibrage : ce que la page contient vraiment
                 print(f"        aperçu de la page : {res['snippet']!r}")
             new_state[key] = {"deal": deal, "price": res["price"]}
             time.sleep(random.uniform(1, 3))  # on reste poli avec les sites
