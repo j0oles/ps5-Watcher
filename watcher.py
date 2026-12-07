@@ -28,16 +28,41 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 
 
 # ---------- Récupération de la page ----------
+_PW: dict = {}  # navigateur Playwright partagé : un seul lancement pour toutes les pages "render"
+
+
+def _browser():
+    if "browser" not in _PW:
+        from playwright.sync_api import sync_playwright
+        _PW["pw"] = sync_playwright().start()
+        _PW["browser"] = _PW["pw"].chromium.launch()
+    return _PW["browser"]
+
+
+def close_browser():
+    if "browser" in _PW:
+        _PW["browser"].close()
+        _PW["pw"].stop()
+        _PW.clear()
+
+
 def fetch(url: str, render: bool = False, timeout: int = 20) -> str:
     if render:  # pages rendues en JS -> Playwright (optionnel)
-        from playwright.sync_api import sync_playwright
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(user_agent=UA, locale="fr-FR")
-            page.goto(url, wait_until="networkidle", timeout=timeout * 1000)
-            html = page.content()
-            browser.close()
-            return html
+        from playwright.sync_api import TimeoutError as PWTimeout
+        context = _browser().new_context(user_agent=UA, locale="fr-FR")
+        try:
+            page = context.new_page()
+            # images / médias / polices inutiles pour lire le stock : on économise du temps de chargement
+            page.route("**/*", lambda route: route.abort()
+                       if route.request.resource_type in ("image", "media", "font") else route.continue_())
+            page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
+            try:  # les traqueurs gardent souvent le réseau occupé : on n'attend pas indéfiniment
+                page.wait_for_load_state("networkidle", timeout=6000)
+            except PWTimeout:
+                pass
+            return page.content()
+        finally:
+            context.close()
     r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "fr-FR,fr;q=0.9"},
                      timeout=timeout)
     r.raise_for_status()
@@ -105,12 +130,16 @@ def analyse(html: str, site: dict) -> dict:
         price = parse_price(el.get_text(" ", strip=True)) if el else price
     if sel := site.get("in_stock_selector"):
         in_stock = soup.select_one(sel) is not None
-    if pat := site.get("out_of_stock_text"):
-        if re.search(pat, page_text, re.I):
-            in_stock = False
     if pat := site.get("in_stock_text"):
         if re.search(pat, page_text, re.I):
             in_stock = True
+    # Les règles "négatives" passent en dernier : la rupture l'emporte toujours
+    if pat := site.get("out_of_stock_text"):
+        if re.search(pat, page_text, re.I):
+            in_stock = False
+    if pat := site.get("require_text"):  # ex. "vendu par Amazon" : sinon on ignore l'offre
+        if not re.search(pat, page_text, re.I):
+            in_stock = False
     return {"in_stock": in_stock, "price": price}
 
 
@@ -145,7 +174,7 @@ def main():
 
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     topic = os.getenv("NTFY_TOPIC") or cfg.get("ntfy_topic")
-    if not topic and not args.dry_run:
+    if not topic and (not args.dry_run or args.test_notif):
         sys.exit("NTFY_TOPIC manquant (secret GitHub ou ntfy_topic dans config.yaml)")
 
     if args.test_notif:
@@ -187,4 +216,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        close_browser()
