@@ -1,0 +1,27 @@
+# Topic ntfy : mieux vaut le mettre en secret GitHub (NTFY_TOPIC) car le repo est public.
+# ntfy_topic: mon-topic-secret-ps5
+
+products:
+  - name: PS5 Slim Digitale
+    enabled: true
+    max_price: 450          # alerte seulement si prix <= 450 (retire la ligne = pas de limite)
+    sites:
+      - name: Fnac
+        url: https://www.fnac.com/REMPLACE-PAR-LA-PAGE-PRODUIT
+        # Sans rien d'autre, le script lit les données structurées (JSON-LD) de la page.
+      - name: Micromania
+        url: https://www.micromania.fr/REMPLACE-PAR-LA-PAGE-PRODUIT
+        out_of_stock_text: "Indisponible|Rupture de stock"   # regex sur le texte de la page
+      - name: Exemple avancé
+        url: https://exemple.fr/ps5
+        price_selector: "span.price"          # sélecteur CSS du prix
+        in_stock_selector: "button.add-to-cart:not([disabled])"
+        max_price: 430                        # seuil propre à ce site
+        render: false                         # true si la page est générée en JavaScript
+
+  - name: PS5 Pro
+    enabled: false
+    max_price: 700
+    sites:
+      - name: Amazon
+        url: https://www.amazon.fr/REMPLACE-PAR-LA-PAGE-PRODUIT
