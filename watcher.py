@@ -138,7 +138,8 @@ def load_state() -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true")
+    # --inspect = alias de --dry-run (c'est le flag que passe le workflow en mode calibrage)
+    ap.add_argument("--dry-run", "--inspect", dest="dry_run", action="store_true")
     ap.add_argument("--test-notif", action="store_true")
     args = ap.parse_args()
 
