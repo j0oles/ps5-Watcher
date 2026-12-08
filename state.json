@@ -1,0 +1,65 @@
+{
+  "PS5 Slim Digitale|PlayStation Direct": {
+    "deal": false,
+    "price": 599.99
+  },
+  "PS5 Slim Digitale|Micromania": {
+    "deal": false,
+    "price": null
+  },
+  "PS5 Slim Digitale|Fnac": {},
+  "PS5 Slim Digitale|Darty": {},
+  "PS5 Slim Digitale|Amazon": {
+    "deal": false,
+    "price": null
+  },
+  "PS5 Slim Digitale|LDLC": {
+    "deal": false,
+    "price": 599.95
+  },
+  "PS5 Slim Standard (lecteur)|PlayStation Direct": {
+    "deal": false,
+    "price": 649.99
+  },
+  "PS5 Slim Standard (lecteur)|Micromania": {
+    "deal": false,
+    "price": null
+  },
+  "PS5 Slim Standard (lecteur)|Darty": {},
+  "PS5 Slim Standard (lecteur)|Amazon": {
+    "deal": false,
+    "price": null
+  },
+  "PS5 Pro|PlayStation Direct": {
+    "deal": false,
+    "price": 899.99
+  },
+  "PS5 Pro|LDLC": {
+    "deal": false,
+    "price": 899.95
+  },
+  "PS5 Pro|E.Leclerc": {
+    "deal": false,
+    "price": 1999.99
+  },
+  "PS5 Packs PlayStation Direct|Pack Digital 2 manettes": {
+    "deal": false,
+    "price": 599.99
+  },
+  "PS5 Packs PlayStation Direct|Pack Standard 2 manettes": {
+    "deal": false,
+    "price": 699.99
+  },
+  "PS5 Reconditionnees certifiees|Reconditionnee Standard Slim": {
+    "deal": false,
+    "price": 549.99
+  },
+  "PS5 Reconditionnees certifiees|Reconditionnee Digital Slim": {
+    "deal": false,
+    "price": 499.99
+  },
+  "PS5 Reconditionnees certifiees|Reconditionnee Standard (chassis origine)": {
+    "deal": false,
+    "price": 549.99
+  }
+}
