@@ -1,7 +1,7 @@
 {
   "PS5 Slim Digitale|PlayStation Direct": {
     "deal": false,
-    "price": 599.99
+    "price": null
   },
   "PS5 Slim Digitale|Micromania": {
     "deal": false,
@@ -32,7 +32,7 @@
   },
   "PS5 Pro|PlayStation Direct": {
     "deal": false,
-    "price": 899.99
+    "price": null
   },
   "PS5 Pro|LDLC": {
     "deal": false,
